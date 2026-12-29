@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using ArchiveService.Interfaces;
@@ -12,7 +11,9 @@ public class RecordingFileReader : IRecordingFileReader
     public async Task<Recording> ReadAsync(string filePath)
     {
         string fileName = Path.GetFileName(filePath);
-        string json = await RunFfprobeAsync(filePath);
+
+        // ffprobe comes with FFmpeg and prints the details of a video file as JSON
+        string json = await CommandRunner.RunAsync(Ffprobe.Command, [.. Ffprobe.Arguments, filePath]);
 
         using JsonDocument document = JsonDocument.Parse(json);
         JsonElement format = document.RootElement.GetProperty(Ffprobe.FormatField);
@@ -27,21 +28,5 @@ public class RecordingFileReader : IRecordingFileReader
             EndUtc = startUtc.AddSeconds(durationSeconds),
             StartIsExact = false
         };
-    }
-
-    // ffprobe comes with FFmpeg and prints the details of a video file as JSON
-    private static async Task<string> RunFfprobeAsync(string filePath)
-    {
-        ProcessStartInfo startInfo = new ProcessStartInfo(Ffprobe.Command) { RedirectStandardOutput = true };
-        foreach (string argument in Ffprobe.Arguments)
-        {
-            startInfo.ArgumentList.Add(argument);
-        }
-        startInfo.ArgumentList.Add(filePath);
-
-        using Process process = Process.Start(startInfo)!;
-        string output = await process.StandardOutput.ReadToEndAsync();
-        await process.WaitForExitAsync();
-        return output;
     }
 }

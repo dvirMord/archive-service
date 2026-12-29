@@ -72,6 +72,49 @@ public static class Constants
         public const string DurationField = "duration";
     }
 
+    public static class Ffmpeg
+    {
+        public const string Command = "ffmpeg";
+        public const string InputArgument = "-i";
+
+        // stop after 5 seconds without an answer, the value is in microseconds
+        public static readonly string[] NetworkArguments = ["-v", "error", "-rw_timeout", "5000000"];
+        public static readonly string[] OnePictureArguments = ["-frames:v", "1"];
+
+        // hash only the picture itself, without the wrapping that is different in HLS and in MP4
+        public static readonly string[] HashArguments =
+            ["-map", "0:v:0", "-c", "copy", "-bsf:v", "h264_mp4toannexb,filter_units=pass_types=1-5", "-f", "framemd5", "-"];
+
+        public const char ValueSeparator = ',';
+        public const int HashColumn = 5;
+    }
+
+    public static class Hls
+    {
+        public const string TimeTag = "#EXT-X-PROGRAM-DATE-TIME:";
+    }
+
+    public static class UavManagerApi
+    {
+        // appsettings.json key
+        public const string BaseUrlKey = "UavManager:BaseUrl";
+        public const string Devices = "devices";
+        public const string VideoChannelType = "MULTIMEDIA";
+    }
+
+    public static class LivePictures
+    {
+        public const int IntervalSeconds = 20;
+        public const int KeepMinutes = 60;
+    }
+
+    public static class LivePictureMessages
+    {
+        public const string Saved = "Live picture saved: drone {DroneId} at {Utc:O}";
+        public const string SampleFailed = "No live picture for drone {DroneId}: {Error}";
+        public const string DevicesFailed = "Could not get the drones from uav-manager: {Error}";
+    }
+
     public static class RecordingScannerMessages
     {
         public const string FolderMissing = "Recordings folder '{Folder}' was not found, no recordings are registered.";
