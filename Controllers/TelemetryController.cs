@@ -1,51 +1,26 @@
-using ArchiveService.Configuration;
+using ArchiveService.DTOs;
 using ArchiveService.Interfaces;
 using ArchiveService.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.Extensions.Options;
 using static ArchiveService.Constants.Constants;
 
 namespace ArchiveService.Controllers;
 
 [ApiController]
-[Route(Routes.Telemetry)]
+[Route(ArchiveApi.Route)]
 public class TelemetryController : ControllerBase
 {
-    private readonly ITelemetryReader _reader;
-    private readonly int _maxRangeMinutes;
+    private readonly ITelemetryReader _telemetryReader;
 
-    public TelemetryController(ITelemetryReader reader, IOptions<ArchiveOptions> options)
+    public TelemetryController(ITelemetryReader telemetryReader)
     {
-        this._reader = reader;
-        this._maxRangeMinutes = options.Value.MaxRangeMinutes;
+        this._telemetryReader = telemetryReader;
     }
 
-    [HttpGet]
-    [ProducesResponseType<IEnumerable<TelemetryPacket>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    public IActionResult Get(
-        [FromQuery, BindRequired] string droneId,
-        [FromQuery, BindRequired] DateTime from,
-        [FromQuery, BindRequired] DateTime to,
-        CancellationToken cancellationToken)
+    [HttpGet(ArchiveApi.TelemetryEndpoint)]
+    public IActionResult GetTelemetry([FromQuery] TelemetryRequestDto request)
     {
-        string? error = FindRangeError(from, to);
-        if (error is not null)
-            return Problem(error, statusCode: StatusCodes.Status400BadRequest);
-
-        return Ok(this._reader.GetPackets(droneId, from, to, cancellationToken));
-    }
-
-    private string? FindRangeError(DateTime from, DateTime to)
-    {
-        if (from.Kind != DateTimeKind.Utc || to.Kind != DateTimeKind.Utc)
-            return RequestMessages.TimeZoneMissing;
-        if (from >= to)
-            return RequestMessages.RangeReversed;
-        if (to - from > TimeSpan.FromMinutes(this._maxRangeMinutes))
-            return string.Format(RequestMessages.RangeTooLong, this._maxRangeMinutes);
-
-        return null;
+        IAsyncEnumerable<TelemetryPacket> packets = this._telemetryReader.GetPackets(request.DroneId, request.From, request.To);
+        return Ok(packets);
     }
 }

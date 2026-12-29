@@ -2,19 +2,38 @@ namespace ArchiveService.Constants;
 
 public static class Constants
 {
+    public static class SwaggerConfig
+    {
+        public const string Title = "Archive API";
+        public const string Version = "v1";
+        public const string Description = "Reads recorded telemetry from the archive";
+        public const string Endpoint = "/swagger/v1/swagger.json";
+        public const string RoutePrefix = "";
+        public const string LocalUrl = "http://localhost:5200";
+    }
+
+    public static class Logging
+    {
+        public const string SwaggerUrl = "Swagger UI is running at: {0}";
+        public const string ApplicationStarting = "Archive API is starting...";
+        public const string ApplicationStopped = "Archive API stopped, MongoDB is not ready.";
+    }
+
     public static class ExitCodes
     {
         public const int Success = 0;
         public const int StartupFailed = 1;
     }
 
-    public static class ConnectionCheckConfig
+    public static class ArchiveApi
     {
-        public const int TimeoutSeconds = 5;
+        public const string Route = "api/archive/v1";
+        public const string TelemetryEndpoint = "telemetry";
     }
 
-    public static class ReadConfig
+    public static class MongoConfig
     {
+        // the MongoDB default is up to 16 MB in one batch, more than a full hour of telemetry
         public const int BatchSize = 1000;
     }
 
@@ -23,29 +42,22 @@ public static class Constants
         public const string TelemetryPackets = "telemetry_packets";
     }
 
-    public static class Routes
-    {
-        public const string Telemetry = "api/archive/v1/telemetry";
-    }
-
-    public static class SettingsMessages
-    {
-        public const string MongoSettingsMissing = "Mongo settings are missing: ConnectionString and Database are required.";
-        public const string ArchiveSettingsMissing = "Archive settings are missing: MaxRangeMinutes must be above zero.";
-        public const string InvalidSettings = "Service stopped, invalid settings: {Reason}";
-    }
-
     public static class ConnectionMessages
     {
-        public const string MongoConnected = "MongoDB connected: database {Database}.";
-        public const string MongoFailed = "MongoDB connection failed, database {Database}: {Error}";
-        public const string MongoCollectionMissing = "MongoDB database {Database} has no {Collection} collection. Check the name, or run create-indexes.js.";
+        public const string Connected = "MongoDB connected: database {Database}.";
+        public const string Failed = "MongoDB connection failed, database {Database}: {Error}. Check the Mongo settings.";
+        public const string CollectionMissing = "MongoDB database {Database} has no {Collection} collection. Check the name, or run create-indexes.js.";
     }
 
-    public static class RequestMessages
+    public static class ValidationLimits
     {
-        public const string TimeZoneMissing = "from and to must include a time zone, for example 2026-12-29T10:00:00Z.";
-        public const string RangeReversed = "from must be earlier than to.";
+        public const int MaxRangeMinutes = 60;
+    }
+
+    public static class ValidationMessages
+    {
+        public const string TimeZoneMissing = "From and To must include a time zone, for example 2026-12-29T10:00:00Z.";
+        public const string RangeReversed = "From must be earlier than To.";
         public const string RangeTooLong = "The range is too long, the maximum is {0} minutes. Ask for several ranges one after the other.";
     }
 }

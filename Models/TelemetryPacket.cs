@@ -6,10 +6,8 @@ namespace ArchiveService.Models;
 [BsonIgnoreExtraElements]
 public class TelemetryPacket
 {
-    // used only for the search, the caller already knows it
     [BsonElement("droneId")]
-    [JsonIgnore]
-    public string DroneId { get; set; } = "";
+    public string DroneId { get; set; } = string.Empty;
 
     [BsonElement("arrivalUtc")]
     public DateTime ArrivalUtc { get; set; }
@@ -19,5 +17,5 @@ public class TelemetryPacket
     public DateTime? KlvUtc { get; set; }
 
     [BsonElement("telemetry")]
-    public Dictionary<string, double> Telemetry { get; set; } = [];
+    public Dictionary<string, double> Telemetry { get; set; } = new();
 }
