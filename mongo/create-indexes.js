@@ -10,6 +10,9 @@ db.telemetry_packets.createIndex({ droneId: 1, arrivalUtc: 1 });
 // list of recordings
 db.recordings.createIndex({ droneId: 1, startUtc: 1 });
 
+// the same file cannot be registered twice
+db.recordings.createIndex({ fileName: 1 }, { unique: true });
+
 // packets we could not store (broken JSON, no drone id)
 if (!db.getCollectionNames().includes("rejected_packets")) {
   db.createCollection("rejected_packets");

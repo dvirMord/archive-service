@@ -41,6 +41,7 @@ public static class Constants
     public static class Collections
     {
         public const string TelemetryPackets = "telemetry_packets";
+        public const string Recordings = "recordings";
     }
 
     public static class ConnectionMessages
@@ -48,6 +49,33 @@ public static class Constants
         public const string Connected = "MongoDB connected: database {Database}.";
         public const string Failed = "MongoDB connection failed, database {Database}: {Error}. Check the Mongo settings.";
         public const string CollectionMissing = "MongoDB database {Database} has no {Collection} collection. Check the name, or run create-indexes.js.";
+    }
+
+    public static class RecordingFiles
+    {
+        // Wowza file name: <droneId>_<channelId>.stream.stream_<time>_<part>.mp4
+        public const string SearchPattern = "*_*.mp4";
+        public const char DroneIdSeparator = '_';
+    }
+
+    public static class Ffprobe
+    {
+        public const string Command = "ffprobe";
+        public static readonly string[] Arguments =
+            ["-v", "quiet", "-of", "json", "-show_entries", "format=duration:format_tags=creation_time"];
+
+        // field names in the ffprobe answer
+        public const string FormatField = "format";
+        public const string TagsField = "tags";
+        public const string CreationTimeField = "creation_time";
+        public const string DurationField = "duration";
+    }
+
+    public static class RecordingScannerMessages
+    {
+        public const string FolderMissing = "Recordings folder '{Folder}' was not found, no recordings are registered.";
+        public const string Registered = "Recording registered: {FileName}";
+        public const string RegisterFailed = "Recording {FilePath} could not be registered.";
     }
 
     public static class TelemetryAround

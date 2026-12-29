@@ -8,8 +8,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services
 builder.Services.Configure<MongoOptions>(builder.Configuration.GetSection(MongoOptions.SectionName));
+builder.Services.Configure<RecordingsOptions>(builder.Configuration.GetSection(RecordingsOptions.SectionName));
 builder.Services.AddSingleton<ConnectionCheck>();
 builder.Services.AddSingleton<ITelemetryReader, MongoTelemetryReader>();
+builder.Services.AddSingleton<IRecordingFileReader, RecordingFileReader>();
+builder.Services.AddSingleton<IRecordingsDatabase, MongoRecordingsDatabase>();
+builder.Services.AddSingleton<IRecordingScanner, RecordingScanner>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -49,6 +53,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+
+// Register recordings that were added while the service was down
+await app.Services.GetRequiredService<IRecordingScanner>().ScanAsync();
 
 app.Run();
 return ExitCodes.Success;
