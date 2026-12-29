@@ -30,6 +30,7 @@ public static class Constants
         public const string Route = "api/archive/v1";
         public const string TelemetryEndpoint = "telemetry";
         public const string TelemetryAroundEndpoint = "telemetry/around";
+        public const string RecordingsWebhookEndpoint = "recordings/webhook";
     }
 
     public static class MongoConfig
