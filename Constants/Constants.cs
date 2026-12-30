@@ -76,6 +76,7 @@ public static class Constants
     {
         public const string Command = "ffmpeg";
         public const string InputArgument = "-i";
+        public static readonly string[] OnlyErrorsArguments = ["-v", "error"];
 
         // stop after 5 seconds without an answer, the value is in microseconds
         public static readonly string[] NetworkArguments = ["-v", "error", "-rw_timeout", "5000000"];
@@ -86,7 +87,12 @@ public static class Constants
             ["-map", "0:v:0", "-c", "copy", "-bsf:v", "h264_mp4toannexb,filter_units=pass_types=1-5", "-f", "framemd5", "-"];
 
         public const char ValueSeparator = ',';
+        public const int TimeColumn = 2;
         public const int HashColumn = 5;
+
+        // the output starts with comments, and one of them has the length of a time unit: "#tb 0: 1/90000"
+        public const char CommentPrefix = '#';
+        public const string TimeUnitPrefix = "#tb 0: 1/";
     }
 
     public static class Hls
@@ -108,6 +114,14 @@ public static class Constants
         public const int KeepMinutes = 60;
     }
 
+    public static class ExactStart
+    {
+        public const int MinPictures = 3;
+
+        // the Wowza time can be a few seconds late, so the exact start must be near it
+        public const int MaxDistanceSeconds = 10;
+    }
+
     public static class LivePictureMessages
     {
         public const string Saved = "Live picture saved: drone {DroneId} at {Utc:O}";
@@ -118,7 +132,8 @@ public static class Constants
     public static class RecordingScannerMessages
     {
         public const string FolderMissing = "Recordings folder '{Folder}' was not found, no recordings are registered.";
-        public const string Registered = "Recording registered: {FileName}";
+        public const string Registered = "Recording registered: {FileName}, start {StartUtc:O}, exact: {StartIsExact}";
+        public const string ExactStartFailed = "No exact start for {FilePath}, the Wowza time is used.";
         public const string RegisterFailed = "Recording {FilePath} could not be registered.";
     }
 

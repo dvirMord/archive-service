@@ -29,4 +29,28 @@ public class RecordingFileReader : IRecordingFileReader
             StartIsExact = false
         };
     }
+
+    // ffmpeg prints one line for every picture in the file
+    public async Task<List<RecordedPicture>> ReadPicturesAsync(string filePath)
+    {
+        string output = await CommandRunner.RunAsync(
+            Ffmpeg.Command, [.. Ffmpeg.OnlyErrorsArguments, Ffmpeg.InputArgument, filePath, .. Ffmpeg.HashArguments]);
+        string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        string timeUnitLine = lines.First(line => line.StartsWith(Ffmpeg.TimeUnitPrefix));
+        double unitsPerSecond = double.Parse(timeUnitLine.Substring(Ffmpeg.TimeUnitPrefix.Length), CultureInfo.InvariantCulture);
+
+        List<RecordedPicture> pictures = new List<RecordedPicture>();
+        foreach (string line in lines.Where(line => !line.StartsWith(Ffmpeg.CommentPrefix)))
+        {
+            string[] values = line.Split(Ffmpeg.ValueSeparator, StringSplitOptions.TrimEntries);
+            pictures.Add(new RecordedPicture
+            {
+                Second = long.Parse(values[Ffmpeg.TimeColumn]) / unitsPerSecond,
+                Hash = values[Ffmpeg.HashColumn]
+            });
+        }
+
+        return pictures;
+    }
 }

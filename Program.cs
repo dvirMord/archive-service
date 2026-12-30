@@ -15,6 +15,7 @@ builder.Services.AddSingleton<IRecordingFileReader, RecordingFileReader>();
 builder.Services.AddSingleton<IRecordingsDatabase, MongoRecordingsDatabase>();
 builder.Services.AddSingleton<IRecordingScanner, RecordingScanner>();
 builder.Services.AddSingleton<ILivePictureStore, LivePictureStore>();
+builder.Services.AddSingleton<IExactStartCalculator, ExactStartCalculator>();
 builder.Services.AddHttpClient<ILiveStreamReader, HlsLiveStreamReader>();
 builder.Services.AddHttpClient<IUavManagerClient, UavManagerClient>(client =>
     client.BaseAddress = new Uri(builder.Configuration[UavManagerApi.BaseUrlKey]!));
