@@ -30,7 +30,9 @@ public static class Constants
         public const string Route = "api/archive/v1";
         public const string TelemetryEndpoint = "telemetry";
         public const string TelemetryAroundEndpoint = "telemetry/around";
+        public const string RecordingsEndpoint = "recordings";
         public const string RecordingsWebhookEndpoint = "recordings/webhook";
+        public const string RecordingVideoUrl = "/api/archive/v1/recordings/{0}/video";
     }
 
     public static class MongoConfig
@@ -150,6 +152,7 @@ public static class Constants
     public static class ValidationLimits
     {
         public const int MaxRangeMinutes = 60;
+        public const int MaxRecordingsRangeDays = 31;
     }
 
     public static class ValidationMessages
@@ -158,5 +161,6 @@ public static class Constants
         public const string UtcTimeZoneMissing = "Utc must include a time zone, for example 2026-12-29T10:00:00Z.";
         public const string RangeReversed = "From must be earlier than To.";
         public const string RangeTooLong = "The range is too long, the maximum is {0} minutes. Ask for several ranges one after the other.";
+        public const string RecordingsRangeTooLong = "The range is too long, the maximum is {0} days.";
     }
 }

@@ -39,4 +39,13 @@ public class MongoRecordingsDatabase : IRecordingsDatabase
             return false;
         }
     }
+
+    // also returns a recording that is only partly inside the range
+    public async Task<List<Recording>> FindAsync(string droneId, DateTime from, DateTime to, CancellationToken ct)
+    {
+        return await this._recordingsCollection
+            .Find(recording => recording.DroneId == droneId && recording.EndUtc > from && recording.StartUtc < to)
+            .SortBy(recording => recording.StartUtc)
+            .ToListAsync(ct);
+    }
 }

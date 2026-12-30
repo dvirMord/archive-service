@@ -6,4 +6,5 @@ public interface IRecordingsDatabase
 {
     Task<List<string>> GetFileNamesAsync();
     Task<bool> SaveAsync(Recording recording);
+    Task<List<Recording>> FindAsync(string droneId, DateTime from, DateTime to, CancellationToken ct);
 }
