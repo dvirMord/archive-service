@@ -46,7 +46,7 @@ public class HlsLiveStreamReader : ILiveStreamReader
         return line.StartsWith(CommentPrefix);
     }
 
-    // ffmpeg prints one line for a picture, and the hash is the last value in it
+    // ffmpeg prints one line for a picture, and the hash is one of the values in it
     private static async Task<string> HashFirstPictureAsync(Uri segmentUrl)
     {
         string output = await CommandRunner.RunAsync(
