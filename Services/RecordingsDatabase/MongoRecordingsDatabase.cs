@@ -40,6 +40,11 @@ public class MongoRecordingsDatabase : IRecordingsDatabase
         }
     }
 
+    public async Task<bool> ExistsAsync(string fileName, CancellationToken ct)
+    {
+        return await this._recordingsCollection.Find(recording => recording.FileName == fileName).AnyAsync(ct);
+    }
+
     // also returns a recording that is only partly inside the range
     public async Task<List<Recording>> FindAsync(string droneId, DateTime from, DateTime to, CancellationToken ct)
     {

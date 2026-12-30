@@ -32,6 +32,7 @@ public static class Constants
         public const string TelemetryAroundEndpoint = "telemetry/around";
         public const string RecordingsEndpoint = "recordings";
         public const string RecordingsWebhookEndpoint = "recordings/webhook";
+        public const string RecordingVideoEndpoint = "recordings/{fileName}/video";
         public const string RecordingVideoUrl = "/api/archive/v1/recordings/{0}/video";
     }
 
@@ -59,6 +60,8 @@ public static class Constants
         // Wowza file name: <droneId>_<channelId>.stream.stream_<time>_<part>.mp4
         public const string SearchPattern = "*_*.mp4";
         public const char DroneIdSeparator = '_';
+        public const string ContentType = "video/mp4";
+        public const string NotFound = "Recording {0} was not found.";
 
         // Wowza keeps <file name>.tmp next to the file until the recording ends
         public const string UnfinishedSuffix = ".tmp";

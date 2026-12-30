@@ -1,8 +1,10 @@
+using ArchiveService.Configuration;
 using ArchiveService.DTOs;
 using ArchiveService.Interfaces;
 using ArchiveService.Models;
 using ArchiveService.ROs;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using static ArchiveService.Constants.Constants;
 
 namespace ArchiveService.Controllers;
@@ -13,9 +15,14 @@ public class RecordingsController : ControllerBase
 {
     private readonly IRecordingScanner _recordingScanner;
     private readonly IRecordingsDatabase _recordingsDatabase;
+    private readonly string _folder;
 
-    public RecordingsController(IRecordingScanner recordingScanner, IRecordingsDatabase recordingsDatabase)
+    public RecordingsController(
+        IRecordingScanner recordingScanner,
+        IRecordingsDatabase recordingsDatabase,
+        IOptions<RecordingsOptions> options)
     {
+        this._folder = options.Value.Folder;
         this._recordingScanner = recordingScanner;
         this._recordingsDatabase = recordingsDatabase;
     }
@@ -31,6 +38,21 @@ public class RecordingsController : ControllerBase
             StartIsExact = recording.StartIsExact,
             VideoUrl = string.Format(ArchiveApi.RecordingVideoUrl, recording.FileName)
         }));
+    }
+
+    [HttpGet(ArchiveApi.RecordingVideoEndpoint)]
+    public async Task<IActionResult> GetVideo(string fileName, CancellationToken ct)
+    {
+        // the name comes from outside, so only a registered file is opened
+        bool isRegistered = await this._recordingsDatabase.ExistsAsync(fileName, ct);
+        string filePath = Path.GetFullPath(Path.Combine(this._folder, fileName));
+        if (!isRegistered || !System.IO.File.Exists(filePath))
+        {
+            return NotFound(new { message = string.Format(RecordingFiles.NotFound, fileName) });
+        }
+
+        // the player can ask for one part of the file and jump to any minute
+        return PhysicalFile(filePath, RecordingFiles.ContentType, enableRangeProcessing: true);
     }
 
     // Wowza calls this when a recording file is finished
