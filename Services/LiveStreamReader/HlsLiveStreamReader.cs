@@ -1,5 +1,7 @@
+using ArchiveService.Configuration;
 using ArchiveService.Interfaces;
 using ArchiveService.Models;
+using Microsoft.Extensions.Options;
 using static ArchiveService.Constants.Constants;
 
 namespace ArchiveService.Services;
@@ -10,16 +12,18 @@ public class HlsLiveStreamReader : ILiveStreamReader
     private const char CommentPrefix = '#';
 
     private readonly HttpClient _httpClient;
+    private readonly LiveStreamOptions _options;
 
-    public HlsLiveStreamReader(HttpClient httpClient)
+    public HlsLiveStreamReader(HttpClient httpClient, IOptions<LiveStreamOptions> options)
     {
         this._httpClient = httpClient;
+        this._options = options.Value;
     }
 
     // Wowza writes a time for every live segment, and it belongs to the first picture of the segment
     public async Task<LivePicture> ReadNewestPictureAsync(string droneId, string playbackUrl, CancellationToken ct)
     {
-        Uri playlistUrl = new Uri(playbackUrl);
+        Uri playlistUrl = this.BuildPlaylistUrl(playbackUrl);
         string[] playlist = await this.ReadLinesAsync(playlistUrl, ct);
         Uri segmentListUrl = new Uri(playlistUrl, playlist.Last(line => !IsComment(line)));
         string[] segmentList = await this.ReadLinesAsync(segmentListUrl, ct);
@@ -33,6 +37,16 @@ public class HlsLiveStreamReader : ILiveStreamReader
             Utc = DateTimeOffset.Parse(timeLine.Substring(Hls.TimeTag.Length)).UtcDateTime,
             Hash = await HashFirstPictureAsync(segmentUrl)
         };
+    }
+
+    private Uri BuildPlaylistUrl(string playbackUrl)
+    {
+        UriBuilder url = new UriBuilder(playbackUrl);
+        if (!string.IsNullOrEmpty(this._options.Host))
+        {
+            url.Host = this._options.Host;
+        }
+        return url.Uri;
     }
 
     private async Task<string[]> ReadLinesAsync(Uri url, CancellationToken ct)

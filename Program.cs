@@ -12,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<MongoOptions>(builder.Configuration.GetSection(MongoOptions.SectionName));
 builder.Services.Configure<RecordingsOptions>(builder.Configuration.GetSection(RecordingsOptions.SectionName));
 builder.Services.Configure<WowzaOptions>(builder.Configuration.GetSection(WowzaOptions.SectionName));
+builder.Services.Configure<LiveStreamOptions>(builder.Configuration.GetSection(LiveStreamOptions.SectionName));
 builder.Services.AddSingleton<ConnectionCheck>();
 builder.Services.AddSingleton<ITelemetryReader, MongoTelemetryReader>();
 builder.Services.AddSingleton<IRecordingFileReader, RecordingFileReader>();
