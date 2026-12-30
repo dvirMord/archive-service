@@ -57,6 +57,9 @@ public static class Constants
         // Wowza file name: <droneId>_<channelId>.stream.stream_<time>_<part>.mp4
         public const string SearchPattern = "*_*.mp4";
         public const char DroneIdSeparator = '_';
+
+        // Wowza keeps <file name>.tmp next to the file until the recording ends
+        public const string UnfinishedSuffix = ".tmp";
     }
 
     public static class Ffprobe

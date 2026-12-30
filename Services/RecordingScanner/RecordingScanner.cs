@@ -39,7 +39,8 @@ public class RecordingScanner : IRecordingScanner
         List<string> registered = await this._recordingsDatabase.GetFileNamesAsync();
         foreach (string filePath in Directory.GetFiles(this._folder, RecordingFiles.SearchPattern))
         {
-            if (!registered.Contains(Path.GetFileName(filePath)))
+            bool isFinished = !File.Exists(filePath + RecordingFiles.UnfinishedSuffix);
+            if (isFinished && !registered.Contains(Path.GetFileName(filePath)))
             {
                 await this.RegisterAsync(filePath);
             }
