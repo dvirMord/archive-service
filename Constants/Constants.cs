@@ -31,6 +31,7 @@ public static class Constants
         public const string TelemetryEndpoint = "telemetry";
         public const string TelemetryAroundEndpoint = "telemetry/around";
         public const string RecordingsEndpoint = "recordings";
+        public const string RecordingsStatusEndpoint = "recordings/status";
         public const string RecordingsWebhookEndpoint = "recordings/webhook";
         public const string RecordingVideoEndpoint = "recordings/{fileName}/video";
         public const string RecordingVideoUrl = "/api/archive/v1/recordings/{0}/video";
@@ -137,9 +138,34 @@ public static class Constants
         public const string DevicesFailed = "Could not get the drones from uav-manager: {Error}";
     }
 
+    public static class WowzaApi
+    {
+        public const string Recorders =
+            "v2/servers/_defaultServer_/vhosts/_defaultVHost_/applications/live/instances/_definst_/streamrecorders";
+        public const string StopRecording = Recorders + "/{0}/actions/stopRecording";
+
+        // without it Wowza answers in XML
+        public const string JsonContentType = "application/json";
+        public const int TimeoutSeconds = 10;
+    }
+
+    public static class DiskSpace
+    {
+        public const double BytesInGb = 1024 * 1024 * 1024;
+    }
+
+    public static class DiskGuardMessages
+    {
+        public const string DiskLow = "DISK ALMOST FULL: {FreeGb} GB left, the limit is {MinFreeGb} GB. Stopping the recording. Free some space and start it again.";
+        public const string Stopped = "Recording stopped: {Recorder}";
+        public const string StopFailed = "Recording {Recorder} could not be stopped: {Error}";
+        public const string WowzaFailed = "The request to Wowza failed, so it cannot stop the recording when the disk is low. Check the Wowza settings. {Error}";
+    }
+
     public static class RecordingScannerMessages
     {
         public const string FolderMissing = "Recordings folder '{Folder}' was not found, no recordings are registered.";
+        public const string NoFolder = "The recordings folder was not found.";
         public const string Registered = "Recording registered: {FileName}, start {StartUtc:O}, exact: {StartIsExact}";
         public const string ExactStartFailed = "No exact start for {FilePath}, the Wowza time is used.";
         public const string RegisterFailed = "Recording {FilePath} could not be registered.";

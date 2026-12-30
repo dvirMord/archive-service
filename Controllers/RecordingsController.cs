@@ -15,13 +15,16 @@ public class RecordingsController : ControllerBase
 {
     private readonly IRecordingScanner _recordingScanner;
     private readonly IRecordingsDatabase _recordingsDatabase;
+    private readonly IDiskGuard _diskGuard;
     private readonly string _folder;
 
     public RecordingsController(
         IRecordingScanner recordingScanner,
         IRecordingsDatabase recordingsDatabase,
+        IDiskGuard diskGuard,
         IOptions<RecordingsOptions> options)
     {
+        this._diskGuard = diskGuard;
         this._folder = options.Value.Folder;
         this._recordingScanner = recordingScanner;
         this._recordingsDatabase = recordingsDatabase;
@@ -55,10 +58,19 @@ public class RecordingsController : ControllerBase
         return PhysicalFile(filePath, RecordingFiles.ContentType, enableRangeProcessing: true);
     }
 
+    [HttpGet(ArchiveApi.RecordingsStatusEndpoint)]
+    public IActionResult GetStatus()
+    {
+        DiskStatusRo? status = this._diskGuard.GetStatus();
+        return status == null ? NotFound(new { message = RecordingScannerMessages.NoFolder }) : Ok(status);
+    }
+
     // Wowza calls this when a recording file is finished
     [HttpPost(ArchiveApi.RecordingsWebhookEndpoint)]
     public async Task<IActionResult> RecordingFinished()
     {
+        // first the disk, because a full disk can also break MongoDB and then the scan fails
+        await this._diskGuard.CheckAsync();
         await this._recordingScanner.ScanAsync();
         return Ok();
     }
