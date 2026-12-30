@@ -127,8 +127,8 @@ public static class Constants
     {
         public const int MinPictures = 3;
 
-        // the Wowza time can be a few seconds late, so the exact start must be near it
-        public const int MaxDistanceSeconds = 10;
+        // after a reconnect the first picture can come 15 seconds after the Wowza time
+        public const int MaxDistanceSeconds = 30;
     }
 
     public static class LivePictureMessages
