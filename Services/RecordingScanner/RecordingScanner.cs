@@ -14,6 +14,9 @@ public class RecordingScanner : IRecordingScanner
     private readonly ILogger<RecordingScanner> _logger;
     private readonly string _folder;
 
+    // Wowza reports several files together, and two scans would work on the same files
+    private readonly SemaphoreSlim _scanLock = new SemaphoreSlim(1, 1);
+
     public RecordingScanner(
         IRecordingFileReader fileReader,
         IExactStartCalculator exactStartCalculator,
@@ -29,6 +32,19 @@ public class RecordingScanner : IRecordingScanner
     }
 
     public async Task ScanAsync()
+    {
+        await this._scanLock.WaitAsync();
+        try
+        {
+            await this.ScanFolderAsync();
+        }
+        finally
+        {
+            this._scanLock.Release();
+        }
+    }
+
+    private async Task ScanFolderAsync()
     {
         if (!Directory.Exists(this._folder))
         {
