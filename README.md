@@ -13,7 +13,7 @@ All of them start with `/api/archive/v1`. Every time must include a time zone.
 | Address | Answer |
 |---|---|
 | `GET /telemetry?droneId=&from=&to=` | All the packets in the range, up to 60 minutes |
-| `GET /telemetry/around?droneId=&utc=` | The packet before the moment and the packet after it, up to 2 seconds away |
+| `GET /telemetry/around?droneId=&utc=` | The packet before the moment and the packet after it, up to 10 seconds away, and the usual time between two packets |
 | `GET /recordings?droneId=&from=&to=` | The recordings in the range, up to 31 days |
 | `GET /recordings/{fileName}/video` | The video. The player can jump to any minute |
 | `GET /recordings/status` | Free disk space |

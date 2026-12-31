@@ -173,8 +173,9 @@ public static class Constants
 
     public static class TelemetryAround
     {
-        // the slowest drone sends one packet per second, so one lost packet is still fine
-        public const int MaxDistanceSeconds = 2;
+        // enough for 5 packets on each side, also for a drone that sends one packet per second
+        public const int MaxDistanceSeconds = 10;
+        public const int PacketsPerSide = 5;
         public const string NotFound = "No telemetry for drone {0} within {1} seconds of {2:O}.";
     }
 
